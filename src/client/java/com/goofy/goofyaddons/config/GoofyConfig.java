@@ -4,7 +4,6 @@ import com.goofy.goofyaddons.features.bookflipper.helper.Book;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import net.fabricmc.loader.api.FabricLoader;
-import org.lwjgl.glfw.GLFW;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -31,8 +30,6 @@ public class GoofyConfig {
     public static GoofyConfig INSTANCE;
 
 
-    public int startKey = GLFW.GLFW_KEY_J;
-    public int stopKey = GLFW.GLFW_KEY_K;
     public boolean speedMode = false;
     public int speedModeDelay = 100;
     public int minActionDelay = 100;

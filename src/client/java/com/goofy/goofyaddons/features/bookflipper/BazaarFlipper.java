@@ -177,8 +177,8 @@ public class BazaarFlipper implements Feature {
             }
 
             case STARTUP_CHECK -> {
-                if (minecraft.screen == null) clock.start(randomizer());
-                if (minecraft.screen == null && clock.shouldFire()) {
+                if (minecraft.gui.screen() == null) clock.start(randomizer());
+                if (minecraft.gui.screen() == null && clock.shouldFire()) {
                     minecraft.player.connection.sendCommand(checkedFirstPage ? GoofyConfig.INSTANCE.secondPage : GoofyConfig.INSTANCE.firstPage);
                 }
 
@@ -265,8 +265,8 @@ public class BazaarFlipper implements Feature {
                     return;
                 }
 
-                if (minecraft.screen == null) clock.start(randomizer());
-                if (minecraft.screen == null && clock.shouldFire()) {
+                if (minecraft.gui.screen() == null) clock.start(randomizer());
+                if (minecraft.gui.screen() == null && clock.shouldFire()) {
                     minecraft.player.connection.sendCommand("managebazaarorders");
                 }
 
@@ -331,6 +331,10 @@ public class BazaarFlipper implements Feature {
                     if (slot.isEmpty()) return;
                     InventoryUtils.clickSlot(slot.getFirst(), false);
                 }
+            }
+
+            case WAITING_FOR_ITEM_CONFIRMATION -> {
+
             }
 
 
@@ -404,8 +408,8 @@ public class BazaarFlipper implements Feature {
             }
 
             case BAZAAR_NAVIGATION -> {
-                if (minecraft.screen == null) clock.start(randomizer());
-                if (minecraft.screen == null && clock.shouldFire()) {
+                if (minecraft.gui.screen() == null) clock.start(randomizer());
+                if (minecraft.gui.screen() == null && clock.shouldFire()) {
                     minecraft.player.connection.sendCommand("bz " + activeTask.getBook().name().replace("Ultimate", ""));
                 }
 
@@ -433,8 +437,8 @@ public class BazaarFlipper implements Feature {
                     InventoryUtils.clickSlot(16, false);
                 }
 
-                if (minecraft.screen instanceof SignEditScreen) clock.start(randomizer());
-                if (minecraft.screen instanceof SignEditScreen && clock.shouldFire()) {
+                if (minecraft.gui.screen() instanceof SignEditScreen) clock.start(randomizer());
+                if (minecraft.gui.screen() instanceof SignEditScreen && clock.shouldFire()) {
                     handleSign();
                 }
 
@@ -475,8 +479,8 @@ public class BazaarFlipper implements Feature {
                     return;
                 }
 
-                if (minecraft.screen == null) clock.start(randomizer());
-                if (minecraft.screen == null && clock.shouldFire()) {
+                if (minecraft.gui.screen() == null) clock.start(randomizer());
+                if (minecraft.gui.screen() == null && clock.shouldFire()) {
                     minecraft.player.connection.sendCommand("managebazaarorders");
                 }
 
@@ -554,8 +558,8 @@ public class BazaarFlipper implements Feature {
                     return;
                 }
 
-                if (minecraft.screen == null) clock.start(randomizer());
-                if (minecraft.screen == null && clock.shouldFire()) {
+                if (minecraft.gui.screen() == null) clock.start(randomizer());
+                if (minecraft.gui.screen() == null && clock.shouldFire()) {
                     minecraft.player.connection.sendCommand(usingSecondPage ? GoofyConfig.INSTANCE.secondPage : GoofyConfig.INSTANCE.firstPage);
                 }
 
@@ -653,8 +657,8 @@ public class BazaarFlipper implements Feature {
                     return;
                 }
 
-                if (minecraft.screen == null) clock.start(randomizer());
-                if (minecraft.screen == null && clock.shouldFire()) {
+                if (minecraft.gui.screen() == null) clock.start(randomizer());
+                if (minecraft.gui.screen() == null && clock.shouldFire()) {
                     minecraft.player.connection.sendCommand(usingSecondPage ? GoofyConfig.INSTANCE.secondPage : GoofyConfig.INSTANCE.firstPage);
                 }
 
@@ -855,8 +859,8 @@ public class BazaarFlipper implements Feature {
                     return;
                 }
 
-                if (minecraft.screen == null) clock.start(randomizer());
-                if (minecraft.screen == null && clock.shouldFire()) {
+                if (minecraft.gui.screen() == null) clock.start(randomizer());
+                if (minecraft.gui.screen() == null && clock.shouldFire()) {
                     minecraft.player.connection.sendCommand("anvil");
                 }
 
@@ -932,8 +936,8 @@ public class BazaarFlipper implements Feature {
                     return;
                 }
 
-                if (minecraft.screen == null) clock.start(randomizer());
-                if (minecraft.screen == null && clock.shouldFire()) {
+                if (minecraft.gui.screen() == null) clock.start(randomizer());
+                if (minecraft.gui.screen() == null && clock.shouldFire()) {
                     minecraft.player.connection.sendCommand("managebazaarorders");
                 }
 
@@ -1014,8 +1018,8 @@ public class BazaarFlipper implements Feature {
                     return;
                 }
 
-                if (minecraft.screen == null) clock.start(randomizer());
-                if (minecraft.screen == null && clock.shouldFire()) {
+                if (minecraft.gui.screen() == null) clock.start(randomizer());
+                if (minecraft.gui.screen() == null && clock.shouldFire()) {
                     minecraft.player.connection.sendCommand("managebazaarorders");
                 }
 
@@ -1073,14 +1077,14 @@ public class BazaarFlipper implements Feature {
     }
 
     private boolean containerNameCheck(String name) {
-        if (minecraft.screen == null) return false;
-        return minecraft.screen.getTitle().toString().contains(name);
+        if (minecraft.gui.screen() == null) return false;
+        return minecraft.gui.screen().getTitle().toString().contains(name);
     }
 
 
     private void lastStateCheck() {
         if (state == lastState) return;
-        if (minecraft.screen != null) minecraft.player.closeContainer();
+        if (minecraft.gui.screen() != null) minecraft.player.closeContainer();
         tick = 0;
         attemptedToClaim = false;
         ChatUtils.clientMessage("State switched from: " + lastState + " to: " + state);
@@ -1202,14 +1206,14 @@ public class BazaarFlipper implements Feature {
 
     private void handleSign() {
         String amountToOrder = String.valueOf(activeTask.getAmountToOrder());
-        if (minecraft.screen instanceof AbstractSignEditScreen signScreen) {
+        if (minecraft.gui.screen() instanceof AbstractSignEditScreen signScreen) {
             try {
                 Field messagesField = AbstractSignEditScreen.class.getDeclaredField("messages");
                 messagesField.setAccessible(true);
                 String[] messages = (String[]) messagesField.get(signScreen);
                 messages[0] = amountToOrder;
                 debug("[BazaarFlipper] handleSign: wrote \"" + amountToOrder + "\" onto sign for " + activeTask.getBook());
-                minecraft.setScreen(null);
+                minecraft.gui.setScreen(null);
             } catch (Exception e) {
                 debug("[BazaarFlipper] handleSign: reflection write failed for " + activeTask.getBook() + " - " + e);
                 e.printStackTrace();
@@ -1303,8 +1307,8 @@ public class BazaarFlipper implements Feature {
     }
 
     private boolean scheduler(String containerName, int menuLoadedPoint, boolean containerOpenCheck, boolean isBackPack) {
-        if (containerOpenCheck) return minecraft.screen == null;
-        if (minecraft.screen == null || !inventoryScanner.isMenuLoaded(menuLoadedPoint)) return false;
+        if (containerOpenCheck) return minecraft.gui.screen() == null;
+        if (minecraft.gui.screen() == null || !inventoryScanner.isMenuLoaded(menuLoadedPoint)) return false;
 
         if (isBackPack) {
             if (!(containerNameCheck("Ender Chest") || containerNameCheck("Jumbo Backpack") || containerNameCheck("Greater Backpack")))

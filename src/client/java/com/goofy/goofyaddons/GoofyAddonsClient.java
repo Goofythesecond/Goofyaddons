@@ -5,13 +5,13 @@ import com.goofy.goofyaddons.event.ChatHook;
 import com.goofy.goofyaddons.failsafes.FailsafeManager;
 import com.goofy.goofyaddons.features.FeatureManager;
 import com.goofy.goofyaddons.keybinds.GoofyKeybinds;
+import com.goofy.goofyaddons.utils.ChatUtils;
 import com.goofy.goofyaddons.utils.Debugger;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLevelEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
-import org.lwjgl.glfw.GLFW;
 
 
 public class GoofyAddonsClient implements ClientModInitializer {
@@ -27,7 +27,10 @@ public class GoofyAddonsClient implements ClientModInitializer {
             FailsafeManager.INSTANCE.onTick();
             FeatureManager.INSTANCE.onTick();
 
-            if (InputConstants.isKeyDown(minecraft.getWindow(), GLFW.GLFW_KEY_BACKSLASH)) GoofyConfig.load();
+            if (InputConstants.isKeyDown(InputConstants.KEY_BACKSLASH)) {
+                ChatUtils.clientMessage("Reloaded config");
+                GoofyConfig.load();
+            }
 
             while (GoofyKeybinds.startKey.consumeClick()) {
                 FeatureManager.INSTANCE.start("BazaarFlipper");
